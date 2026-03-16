@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tHe hRk | Advanced Full-Stack Restaurant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #FDFCFB; scroll-behavior: smooth; }
+        .serif { font-family: 'Playfair Display', serif; }
+        .bg-espresso { background-color: #3d2b1f; }
+        .text-espresso { color: #3d2b1f; }
+        .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+        .no-print { display: block; }
+        @media print {
+            .no-print { display: none !important; }
+            #printable-invoice { visibility: visible; position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <nav class="fixed w-full z-50 glass border-b border-gray-100 px-6 py-4 flex justify-between items-center no-print">
+        <h1 class="serif text-2xl font-bold text-espresso tracking-tighter cursor-pointer" onclick="location.reload()">tHe hRk</h1>
+        <div class="hidden md:flex space-x-8 text-xs font-medium uppercase tracking-widest">
+            <a href="#menu" class="hover:text-amber-800">Menu</a>
+            <a href="#booking" class="hover:text-amber-800">Booking</a>
+            <button onclick="toggleAdmin()" class="hover:text-amber-800">Admin</button>
+        </div>
+        <div class="flex items-center space-x-4">
+            <button onclick="toggleCart()" class="relative p-2 bg-espresso text-white rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+                <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-[10px] px-1.5 rounded-full">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <section class="h-[70vh] flex flex-col justify-center items-center text-center px-4 bg-[#f5f1ed] no-print">
+        <span class="uppercase tracking-[0.3em] text-xs mb-4 text-espresso/60">Bengali Heart • Italian Soul</span>
+        <h2 id="dynamic-greeting" class="serif text-5xl md:text-7xl text-espresso mb-6">Culinary Duality.</h2>
+        <a href="#menu" class="border border-espresso px-8 py-3 hover:bg-espresso hover:text-white transition uppercase text-xs tracking-widest">Digital Menu</a>
+    </section>
+
+    <section id="menu" class="py-20 px-6 max-w-7xl mx-auto no-print">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-12 gap-4">
+            <h3 class="serif text-4xl text-espresso">The Collection</h3>
+            <input type="text" id="menu-search" onkeyup="searchMenu()" placeholder="Search Luchi, Pasta..." class="border-b border-espresso/20 p-2 outline-none focus:border-espresso text-sm w-full md:w-64">
+            <div class="flex space-x-4 text-[10px] font-bold uppercase tracking-widest">
+                <button onclick="filterMenu('breakfast')" class="filter-btn text-amber-800 border-b-2 border-amber-800">Breakfast</button>
+                <button onclick="filterMenu('lunch')" class="filter-btn hover:text-amber-800">Lunch</button>
+                <button onclick="filterMenu('dinner')" class="filter-btn hover:text-amber-800">Dinner</button>
+            </div>
+        </div>
+        <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+    </section>
+
+    <section id="booking" class="bg-espresso py-16 px-6 text-white no-print">
+        <div class="max-w-4xl mx-auto text-center">
+            <h3 class="serif text-3xl mb-8">Table Reservation</h3>
+            <div class="grid md:grid-cols-3 gap-4">
+                <input type="text" id="book-name" placeholder="Your Name" class="bg-white/10 p-3 rounded-sm border border-white/20 outline-none">
+                <input type="date" id="book-date" class="bg-white/10 p-3 rounded-sm border border-white/20 outline-none">
+                <button onclick="handleBooking()" class="bg-white text-espresso font-bold uppercase text-xs tracking-widest hover:bg-amber-50">Reserve Now</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 bg-[#f5f1ed] no-print">
+        <div class="max-w-xl mx-auto text-center px-6">
+            <h4 class="serif text-2xl mb-4">Rate Your Experience</h4>
+            <textarea id="feedback-text" placeholder="Where can we improve?" class="w-full p-4 h-24 mb-4 border-none shadow-sm outline-none"></textarea>
+            <button onclick="submitFeedback()" class="bg-espresso text-white px-8 py-2 uppercase text-[10px] tracking-widest">Send Feedback</button>
+        </div>
+    </section>
+
+    <div id="admin-panel" class="hidden fixed inset-0 z-[100] bg-white p-8 overflow-y-auto no-print">
+        <div class="flex justify-between items-center mb-8 border-b pb-4">
+            <h2 class="serif text-3xl">Owner Dashboard</h2>
+            <button onclick="toggleAdmin()" class="text-xs border px-4 py-2 uppercase">Close</button>
+        </div>
+        <div id="admin-content" class="grid md:grid-cols-2 gap-8">
+            <div class="border p-4">
+                <h4 class="font-bold mb-4 uppercase text-xs tracking-widest border-b pb-2">Recent Live Orders</h4>
+                <div id="admin-orders-list" class="space-y-4 text-sm"></div>
+            </div>
+            <div class="border p-4">
+                <h4 class="font-bold mb-4 uppercase text-xs tracking-widest border-b pb-2">Table Bookings</h4>
+                <div id="admin-booking-list" class="space-y-4 text-sm text-gray-500 italic text-center">No active bookings.</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl z-[60] transform translate-x-full transition-transform duration-300 p-6 flex flex-col no-print">
+        <div class="flex justify-between items-center mb-8 border-b pb-4">
+            <h4 class="serif text-xl">My Bag</h4>
+            <button onclick="toggleCart()">✕</button>
+        </div>
+        <div id="cart-items" class="flex-grow space-y-4 overflow-y-auto"></div>
+        <div class="border-t pt-6 mt-4">
+            <div class="flex justify-between font-bold text-lg mb-6"><span>Total</span><span id="cart-total">₹0</span></div>
+            <button onclick="processCheckout()" class="w-full bg-espresso text-white py-4 uppercase text-xs tracking-widest">Confirm & Generate Invoice</button>
+        </div>
+    </div>
+
+    <div id="invoice-modal" class="hidden fixed inset-0 z-[110] bg-black/90 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md p-8 rounded-sm" id="printable-invoice">
+            <div class="text-center border-b pb-4 mb-4">
+                <h2 class="serif text-3xl">tHe hRk</h2>
+                <p class="text-[9px] uppercase tracking-widest">Invoice Generated Successfully</p>
+            </div>
+            <div id="inv-details" class="text-[10px] mb-4 space-y-1 uppercase text-gray-500"></div>
+            <div id="inv-items-list" class="border-b pb-4 mb-4 space-y-2"></div>
+            <div class="flex justify-between font-bold text-lg"><span>Amount Paid</span><span id="inv-total-amt"></span></div>
+            <div class="mt-8 flex space-x-2 no-print">
+                <button onclick="window.print()" class="flex-1 bg-espresso text-white py-2 text-[10px] uppercase">Print</button>
+                <button onclick="location.reload()" class="flex-1 border border-espresso py-2 text-[10px] uppercase">New Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // 1. BACKEND: Firebase Configuration
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // IMPORTANT: Update these with your real Firebase Project keys
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "the-hrk.firebaseapp.com",
+            projectId: "the-hrk",
+            storageBucket: "the-hrk.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // 2. DATA: The Menu
+        const menuData = {
+            breakfast: [
+                { name: "Luchi & Alur Dom", price: 180, desc: "Bengali classic fried bread." },
+                { name: "Chole Bhature", price: 220, desc: "Hearty spiced chickpeas." },
+                { name: "Porota & Omelette", price: 160, desc: "Layered paratha with egg." },
+                { name: "Mughlai Paratha", price: 250, desc: "Minced meat stuffed bread." }
+            ],
+            lunch: [
+                { name: "Kosha Mangsho", price: 450, desc: "Slow cooked mutton curry." },
+                { name: "Bhetki Paturi", price: 380, desc: "Fish steamed in banana leaf." },
+                { name: "Basanti Pulao", price: 240, desc: "Fragrant sweet yellow rice." }
+            ],
+            dinner: [
+                { name: "Margherita Pizza", price: 420, desc: "Fresh basil and mozzarella." },
+                { name: "Fettuccine Alfredo", price: 480, desc: "Classic white sauce pasta." },
+                { name: "Affogato Special", price: 220, desc: "Italian Coffee with Gelato." }
+            ]
+        };
+
+        let cart = [];
+
+        // 3. FUNCTIONS: Core Logic
+        window.filterMenu = (category) => {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = '';
+            menuData[category].forEach(item => {
+                grid.innerHTML += `
+                    <div class="bg-white p-6 border border-gray-100 shadow-sm hover:shadow-md transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <h5 class="font-bold text-espresso">${item.name}</h5>
+                            <span class="serif italic text-lg">₹${item.price}</span>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mb-4">${item.desc}</p>
+                        <button onclick="addToCart('${item.name}', ${item.price})" class="w-full border border-espresso py-2 text-[10px] uppercase font-bold hover:bg-espresso hover:text-white transition">Add to Cart</button>
+                    </div>
+                `;
+            });
+        };
+
+        window.addToCart = (name, price) => {
+            cart.push({ name, price });
+            updateCart();
+        };
+
+        function updateCart() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const itemsDiv = document.getElementById('cart-items');
+            itemsDiv.innerHTML = cart.map((item, i) => `
+                <div class="flex justify-between text-xs border-b pb-2">
+                    <span>${item.name}</span>
+                    <span>₹${item.price}</span>
+                </div>
+            `).join('');
+            const total = cart.reduce((s, i) => s + i.price, 0);
+            document.getElementById('cart-total').innerText = `₹${total}`;
+        }
+
+        window.processCheckout = async () => {
+            if (cart.length === 0) return alert("Your bag is empty!");
+            const total = cart.reduce((s, i) => s + i.price, 0);
+            
+            // Generate Invoice UI
+            document.getElementById('inv-details').innerHTML = `Order: #HRK-${Date.now().toString().slice(-4)}<br>Date: ${new Date().toLocaleString()}`;
+            document.getElementById('inv-items-list').innerHTML = cart.map(i => `<div class="flex justify-between text-xs"><span>${i.name}</span><span>₹${i.price}</span></div>`).join('');
+            document.getElementById('inv-total-amt').innerText = `₹${total}`;
+            document.getElementById('invoice-modal').classList.remove('hidden');
+
+            // BACKEND CALL: Save to Firebase
+            try {
+                await addDoc(collection(db, "orders"), {
+                    items: cart,
+                    total: total,
+                    time: serverTimestamp()
+                });
+            } catch (e) { console.error("Firebase Error:", e); }
+        };
+
+        window.toggleAdmin = async () => {
+            const panel = document.getElementById('admin-panel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                const q = query(collection(db, "orders"), orderBy("time", "desc"));
+                const snap = await getDocs(q);
+                const list = document.getElementById('admin-orders-list');
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    list.innerHTML += `<div class="bg-gray-50 p-3 rounded">Order Total: ₹${d.total} <br> <span class="text-[10px] text-gray-400">Items: ${d.items.length}</span></div>`;
+                });
+            }
+        };
+
+        window.toggleCart = () => document.getElementById('cart-sidebar').classList.toggle('translate-x-full');
+        
+        // Init
+        filterMenu('breakfast');
+    </script>
+</body>
+</html>
